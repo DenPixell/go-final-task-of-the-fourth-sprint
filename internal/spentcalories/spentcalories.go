@@ -21,7 +21,9 @@ const (
 func parseTraining(data string) (int, string, time.Duration, error) {
 	parts := strings.Split(data, ",")
 	if len(parts) != 3 {
-		return 0, "", 0, errors.New("неверный формат строки: ожидается три части, разделённых запятой")
+		err := errors.New("неверный формат строки: ожидается три части, разделённых запятой")
+		log.Println(err)
+		return 0, "", 0, err
 	}
 
 	stepsStr := strings.TrimSpace(parts[0])
@@ -30,11 +32,25 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 
 	steps, err := strconv.Atoi(stepsStr)
 	if err != nil {
+		log.Println(err)
+		return 0, "", 0, err
+	}
+
+	if steps <= 0 {
+		err := fmt.Errorf("количество шагов должно быть положительным, получено %d", steps)
+		log.Println(err)
 		return 0, "", 0, err
 	}
 
 	duration, err := time.ParseDuration(durationStr)
 	if err != nil {
+		log.Println(err)
+		return 0, "", 0, err
+	}
+
+	if duration <= 0 {
+		err := fmt.Errorf("продолжительность должна быть положительной, получено %s", durationStr)
+		log.Println(err)
 		return 0, "", 0, err
 	}
 
@@ -121,16 +137,24 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	if steps <= 0 {
-		return 0, errors.New("количество шагов должно быть положительным")
+		err := errors.New("количество шагов должно быть положительным")
+		log.Println(err)
+		return 0, err
 	}
 	if weight <= 0 {
-		return 0, errors.New("вес должен быть положительным")
+		err := errors.New("вес должен быть положительным")
+		log.Println(err)
+		return 0, err
 	}
 	if height <= 0 {
-		return 0, errors.New("рост должен быть положительным")
+		err := errors.New("рост должен быть положительным")
+		log.Println(err)
+		return 0, err
 	}
 	if duration <= 0 {
-		return 0, errors.New("продолжительность должна быть положительной")
+		err := errors.New("продолжительность должна быть положительной")
+		log.Println(err)
+		return 0, err
 	}
 
 	speed := meanSpeed(steps, height, duration)
